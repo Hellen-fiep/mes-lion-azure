@@ -1684,7 +1684,7 @@
     return lst;
   }
   function rodapeOPImpressa() {
-    return '<div class="mes-op-versao" style="font-size:8px;color:#8395a3;text-align:right;margin-top:6px">MES LION JSON ' + VERSAO_OP_IMPRESSA + ' · materiais na máquina indicada no roteiro</div>';
+    return '<div class="mes-op-versao" style="font-size:8px;color:#8395a3;text-align:right;margin-top:6px">MES LION JSON ' + (String(window.MES_VERSAO_ADAPTADORES || '') || VERSAO_OP_IMPRESSA) + ' · materiais na máquina indicada no roteiro</div>';
   }
   function aberturaCartaoOP(first) { return '<div class="op-card' + (first ? '" style="break-before:auto;page-break-before:auto">' : ' break">'); }
   function paginaOPPorMaquina(op, first) {

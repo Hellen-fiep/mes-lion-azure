@@ -44,6 +44,8 @@
     var n = Number(String(v == null ? '' : v).replace(',', '.')); return isFinite(n) ? n : 0;
   }
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  /* versão do pacote (1.7.3: definida pelo último adaptador; sem ele, a deste adaptador) */
+  function versaoPacote() { return txt(window.MES_VERSAO_ADAPTADORES) || VERSAO; }
   function agora() { return new Date().toLocaleString('pt-BR'); }
   function usuario() { try { var u = window.MES_CURRENT_USER; return txt(u && (u.username || u.fullName)); } catch (e) { return ''; } }
   function copia(o) { return o == null ? o : JSON.parse(JSON.stringify(o)); }
@@ -295,7 +297,7 @@
       var h = typeof htmlEscape === 'function' ? htmlEscape : esc;
       w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>' + h(title) + '</title>' + CSS_RELATORIO + '</head><body><button class="print" onclick="window.print()" style="margin:8px;padding:6px 10px">Imprimir / Salvar PDF</button><div class="page"><div class="head"><img src="' +
         new URL('assets/logo-mes.jpg', location.href).href + '"><div><h1>' + h(title) + '</h1><div class="meta">MES LION · ' + new Date().toLocaleString('pt-BR') + ' · Usuário: ' + h(usuario() || '—') +
-        ' · MES LION JSON ' + VERSAO + '</div></div></div>' + body + '</div></body></html>');
+        ' · MES LION JSON ' + versaoPacote() + '</div></div></div>' + body + '</div></body></html>');
       w.document.close();
     };
   }
@@ -342,7 +344,7 @@
     var nav = document.querySelector('#app nav, #app .sidebar, #app aside') || app;
     var el = document.getElementById('mes172-versao');
     if (!el) { el = document.createElement('div'); el.id = 'mes172-versao'; el.style.cssText = 'font-size:10px;color:#8aa0b2;padding:6px 12px;opacity:.85'; nav.appendChild(el); }
-    el.textContent = 'Servidor JSON ' + (v || '?') + ' · adaptadores ' + VERSAO;
+    el.textContent = 'Servidor JSON ' + (v || '?') + ' · adaptadores ' + versaoPacote();
     var av = document.getElementById('mes172-aviso-servidor'), lst = A(info && info.arquivosServidorAlterados).filter(function (x) { return txt(x); });
     if (lst.length) {
       if (!av) { av = document.createElement('div'); av.id = 'mes172-aviso-servidor'; av.style.cssText = 'position:sticky;top:0;z-index:9999;background:#fff4cc;border:1px solid #e0b100;color:#5a4500;padding:8px 12px;font-size:13px'; app.insertBefore(av, app.firstChild); }

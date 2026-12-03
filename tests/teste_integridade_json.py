@@ -153,7 +153,7 @@ async def main():
            and len((srv.get('meta') or {}).get('mes172NormalizacaoFormula') or []) == 2 and not any('TESTE' in str(x.get('IdConsumoPI')) for x in srv.get('op_pi_consumos') or []),
            'as correções da entrada foram gravadas no servidor', '')
         tela = await ev("({ v: (document.getElementById('mes172-versao') || {}).textContent || '', aviso: !!document.getElementById('mes172-aviso-servidor') })")
-        ok('Servidor JSON 1.7.2' in tela['v'] and not tela['aviso'], 'versão do servidor no menu e nenhum aviso de servidor desatualizado', tela)
+        ok('Servidor JSON 1.7.3' in tela['v'] and 'adaptadores 1.7.3' in tela['v'] and not tela['aviso'], 'versão do servidor e do pacote (1.7.3) no menu e nenhum aviso de servidor desatualizado', tela)
 
         # ---------------------------------------------------------------- ver, imprimir e exportar não mudam nada
         foto_js = "JSON.stringify(Object.keys(data).filter(k => k !== 'meta').sort().map(k => [k, data[k]]))"
@@ -232,7 +232,7 @@ async def main():
         await pop.wait_for_load_state('load')
         meta = await pop.evaluate("(document.querySelector('.meta') || {}).textContent || ''")
         await pop.close()
-        ok('Usuário: maria.teste' in meta and 'MES LION JSON 1.7.2' in meta, 'cabeçalho dos relatórios com o usuário logado e a versão (antes, sempre "Usuário: admin")', meta)
+        ok('Usuário: maria.teste' in meta and 'MES LION JSON 1.7.3' in meta, 'cabeçalho dos relatórios com o usuário logado e a versão (antes, sempre "Usuário: admin")', meta)
 
         # ---------------------------------------------------------------- OP impressa
         ler = """(cod) => { const doc = new DOMParser().parseFromString(opProductionPage(data.op.find(o => o.CodOP === cod), true), 'text/html');
@@ -243,7 +243,7 @@ async def main():
         ok(p02['maq'][0][0] == 'Misturador' and p02['maq'][0][1] == ['MP0002', 'MP0005', 'MP0008', 'MP0010', 'MP0011'] and 'MP0010 vem da formulação FM0003' in p02['maq'][0][2]
            and all(not x[1] for x in p02['maq'][1:]) and not p02['sem'],
            'OP -02 impressa: MP0010 (da formulação, fora do roteiro) no Misturador com os demais materiais e a nota; Filtro e Estufa sem materiais', p02)
-        ok('MES LION JSON 1.7.2' in ppa['rodape'] and ppa['maq'][0][1] == ['MP0016', 'MP0017', 'MP0018'] and all(not x[1] for x in ppa['maq'][1:]),
+        ok('MES LION JSON 1.7.3' in ppa['rodape'] and ppa['maq'][0][1] == ['MP0016', 'MP0017', 'MP0018'] and all(not x[1] for x in ppa['maq'][1:]),
            'OP de PA impressa com a versão no rodapé e os materiais só na Injetora', ppa)
         ok(not erros, 'nenhum erro JavaScript', erros[:5])
         await b.close()

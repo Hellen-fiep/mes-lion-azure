@@ -261,9 +261,9 @@
         preencher: ['Código do produto (o PA)', 'Tipo e Composição', 'Versão e Escala de produção', 'Descrição do roteiro', 'Ativo e Observações'], obrig: ['Código do produto', 'Escala de produção'],
         destino: 'Base da família de OPs (OP de PA + OPs de PI), do custo e do ACV.', erros: ['Copiar um roteiro e esquecer de mudar a versão ou a escala.'], prox: 'p_oper' }),
       p_oper: Ps('Criar as operações', { tela: 'roteiro', destacar: '+ Criar operação',
-        preencher: ['PA/PI que será produzido nesta operação', 'Processo pré-cadastrado no MES e Ordem (10, 20, 30…)', '"+ Adicionar equipamento": máquina, Tempo (min) e Pessoas', '"🔎 Pesquisar no cadastro de materiais": material e QtdBase por unidade-base do produto'],
-        obrig: ['Produto', 'Processo', 'Ao menos uma máquina por operação'], destino: 'OP - Etapas e OP - Materiais (copiados para cada OP), tempo planejado por máquina, reservas e MRP.',
-        erros: ['Material fora de uma operação: não entra no custo nem no ACV.', 'Quantidade do lote inteiro no lugar da quantidade por unidade-base.', 'Ordem fora da sequência real da fábrica.'], prox: 'p_pis' }),
+        preencher: ['PA/PI que será produzido nesta operação', 'Processo pré-cadastrado no MES e Ordem (10, 20, 30…)', '"+ Adicionar equipamento": máquina, Tempo (min) e Pessoas', '"🔎 Pesquisar no cadastro de materiais": material de cada máquina (material da formulação fica sem quantidade)'],
+        obrig: ['Produto', 'Processo', 'Ao menos uma máquina por operação'], destino: 'OP - Etapas e OP - Materiais (copiados para cada OP; as quantidades de material são definidas na OP) e tempo planejado por máquina.',
+        erros: ['Material fora de uma operação: não entra no custo nem no ACV.', 'Ordem fora da sequência real da fábrica.'], prox: 'p_pis' }),
       p_pis: Ps('Ligar os PIs às operações seguintes', { tela: 'roteiro', destacar: 'Sugerir fluxo automaticamente',
         texto: 'Em "Fluxo dos PIs neste roteiro" diga que PI entra em qual operação ("+ PI que entra nesta operação…") e em qual máquina. "Sugerir fluxo automaticamente" propõe pela ordem.',
         preencher: ['Em cada operação, os PIs que entram', 'A máquina onde o PI entra (padrão: a primeira da operação)'], obrig: ['Todo PI produzido entra numa operação seguinte (situação OK)'],
@@ -384,11 +384,11 @@
       q_form: P('A formulação está cadastrada e ATIVA?', { chk: 'formulacoes', decide: true, sim: 'p_op', nao: { fluxo: 'formulacao', volta: 'p_op' } }),
       p_op: Ps('Estruturar a família de OPs', { tela: 'op', destacar: '+ Nova OP por roteiro salvo',
         preencher: ['Roteiro salvo', 'Formulação dos slurrys', '"Estruturar OP" e a quantidade do PA'], obrig: ['Roteiro', 'Quantidade'],
-        destino: 'Cria a OP de PA e uma OP de PI para cada PI, com etapas e materiais do roteiro (OP - Etapas e OP - Materiais), reserva os materiais no estoque e entra no MRP e no Calendário.',
+        destino: 'Cria a OP de PA e uma OP de PI para cada PI, com etapas e materiais do roteiro (OP - Etapas e OP - Materiais), e entra no MRP e no Calendário. Nos slurrys, a massa de cada material sai da formulação; os demais materiais ficam em "Quantidades de materiais pendentes".',
         erros: ['Escolher o roteiro de outra versão ou escala.', 'Esquecer a formulação.'], prox: 'p_conf' }),
-      p_conf: Ps('Conferir e imprimir', { tela: 'op', destacar: 'PDF OP Produção', preencher: ['Conferir em OP - Etapas e OP - Materiais', '"Vincular projeto à OP"', '"PDF OP Produção" e "Picking List PDF"'], prox: 'q_cal' }),
+      p_conf: Ps('Conferir e imprimir', { tela: 'op', destacar: 'PDF OP Produção', preencher: ['"Quantidades de materiais pendentes": quantidade dos materiais sem formulação e "Salvar quantidades da família"', 'Conferir em OP - Etapas e OP - Materiais', '"Vincular projeto à OP"', '"PDF OP Produção" e "Picking List PDF"'], prox: 'q_cal' }),
       q_cal: P('Vai programar as datas no calendário agora?', { sim: { fluxo: 'calendario', volta: 'fim' }, nao: 'fim' }),
-      fim: E({ checklist: ['OP de PA e OPs de PI criadas', 'Etapas e materiais conferidos', 'Projeto vinculado', 'Documentos impressos'], proximos: ['mrp', 'apontar_producao'] })
+      fim: E({ checklist: ['OP de PA e OPs de PI criadas', 'Quantidades pendentes informadas', 'Etapas e materiais conferidos', 'Projeto vinculado', 'Documentos impressos'], proximos: ['mrp', 'apontar_producao'] })
     }
   });
 

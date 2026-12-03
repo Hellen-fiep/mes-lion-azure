@@ -21,12 +21,12 @@ ATUALIZAR UMA INSTALAÇÃO QUE JÁ ESTÁ EM USO (SEM PERDER OS DADOS)
    tem o servidor MES_LION_SERVER_JSON.ps1 e os arquivos adaptador_frontend.js, adaptador_passaporte.js,
    adaptador_codigos_estoque.js, adaptador_estoque_ajustes.js, adaptador_apontamento_pi.js,
    adaptador_relatorios.js, adaptador_recursos_importacao.js, adaptador_helpdesk_assistente.js,
-   adaptador_paradas_testes.js, adaptador_paineis.js e adaptador_integridade.js).
+   adaptador_paradas_testes.js, adaptador_paineis.js, adaptador_integridade.js e adaptador_quantidades_op.js).
    NÃO copie a pasta Dados: é nela que estão os seus dados, usuários e histórico. Não extraia o .zip inteiro
    por cima da pasta atual.
 3. Abra de novo com INICIAR_MES.bat da mesma pasta. No modo rede basta atualizar o computador que abre o servidor;
    nos outros, é só recarregar a página no navegador (F5).
-4. Confira a versão no fim do menu ("Servidor JSON 1.7.2") ou no rodapé do "PDF OP Produção".
+4. Confira a versão no fim do menu ("Servidor JSON 1.7.3 · adaptadores 1.7.3") ou no rodapé do "PDF OP Produção".
 
 TRAZER OS DADOS DO MES POSTGRESQL, COM O HISTÓRICO
 No computador onde o MES PostgreSQL está instalado:
@@ -565,6 +565,28 @@ AUDITORIA E INTEGRIDADE DOS DADOS (VERSÃO 1.7.2)
 - Tudo o que foi corrigido na entrada fica registrado nos dados (meta.mes172...): formulações recalculadas, teores
   apagados, textos do passaporte apagados e registros de teste removidos.
 
+QUANTIDADES DE MATERIAL DEFINIDAS NA OP (VERSÃO 1.7.3)
+- A quantidade de cada material é definida na OP, nunca no roteiro. Nos slurrys de cátodo e de ânodo, a massa de
+  cada material sai da formulação congelada e da massa da OP. Nos demais materiais, o PCP informa em Ordens de
+  Produção › "Quantidades de materiais pendentes" › "Salvar quantidades da família". O cálculo da OP já seguia essa
+  regra na 1.7.2; a 1.7.3 deixa o roteiro e os documentos iguais a ele.
+- Roteiro: o material da formulação mostra "Na OP, pela formulação" no lugar do campo QtdBase. É material da
+  formulação aquele que entra numa operação que gera slurry de cátodo ou de ânodo e consta no grupo CATODO ou ANODO
+  de uma formulação que não está INATIVA. Nos demais materiais, a QtdBase continua só como referência: a OP não usa
+  esse número.
+- A QtdBase já gravada nos materiais da formulação continua nos dados, mas não aparece nem é usada. Nada é apagado.
+- "PDF Roteiro" e relatório "Roteiros — matérias-primas e PIs por operação": material da formulação sem quantidade;
+  o custo base do PDF soma só os materiais sem formulação.
+- OP - Etapas e OP - Materiais: saíram os botões "Recarregar etapas do roteiro" e "Recarregar materiais do roteiro".
+  Eles trocavam as etapas ou os materiais de uma OP da família por todos os do roteiro e apagavam as linhas da
+  formulação. Para mudar etapas ou materiais, corrija o roteiro e gere a família de novo, antes de qualquer
+  apontamento.
+- Help Desk: o objetivo de abrir a OP tem o passo das quantidades pendentes.
+- Não mudou: custos, ACV, passaporte, painéis, MRP, os demais relatórios e a geração das OPs. Comparação com a 1.7.2
+  nos mesmos dados de teste: 39 relatórios, 14 tabelas dos painéis e o custo das 16 OPs iguais (só o relatório de
+  insumos do roteiro mudou, como descrito acima); 46 telas iguais, exceto Roteiro, OP - Etapas e OP - Materiais;
+  família de OPs gerada igual.
+
 ONDE FICAM OS DADOS (pasta Dados)
 - MES_LION_DATA.json ............. todos os dados do MES
 - usuarios.json .................. usuários (senhas protegidas por hash, nunca em texto)
@@ -608,6 +630,13 @@ O QUE MUDOU EM RELAÇÃO AO MES POSTGRESQL
 - Os LEIA-ME das versões anteriores estão na pasta LEIA-ME_versoes_anteriores.
 
 VERSÕES DO SERVIDOR JSON
+- 1.7.3 (03/12/2026): quantidade de material definida na OP — no roteiro, material da formulação sem quantidade ("Na
+  OP, pela formulação"), o mesmo no "PDF Roteiro" e no relatório de insumos do roteiro; sem os botões "Recarregar
+  etapas/materiais do roteiro"; Help Desk com o passo das quantidades pendentes; versão do pacote no menu, nos
+  relatórios e na OP impressa. Arquivo novo: server\adaptador_quantidades_op.js; alterados:
+  server\adaptador_relatorios.js, server\adaptador_helpdesk_assistente.js, server\adaptador_integridade.js,
+  server\adaptador_codigos_estoque.js e server\MES_LION_SERVER_JSON.ps1. Os dados da 1.7.2 são lidos sem conversão.
+  Copie a pasta server inteira com a janela do servidor FECHADA.
 - 1.7.2 (23/11/2026): auditoria de integridade dos dados — ver, imprimir e exportar não gravam nada; fórmula
   congelada pelo retrato da OP e OP encerrada nunca recalculada; regra da formulação (massa total) aplicada uma vez
   nas OPs abertas antigas; massa de deposição pelo slurry do mesmo eletrodo; custo projetado de OP encerrada

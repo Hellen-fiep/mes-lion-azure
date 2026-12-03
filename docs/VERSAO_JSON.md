@@ -86,15 +86,16 @@ servida:
 |---|---|---|
 | `adaptador_frontend.js` | `mes-adaptador-json` | 1.0.0 (calendário por máquina na 1.4.0) |
 | `adaptador_passaporte.js` | `mes-adaptador-passaporte` | 1.1.0 / 1.7.0 |
-| `adaptador_codigos_estoque.js` | `mes-adaptador-codigos-estoque` | 1.2.0 / 1.3.0 / 1.6.0 / 1.6.1 / 1.7.1 / 1.7.2 |
+| `adaptador_codigos_estoque.js` | `mes-adaptador-codigos-estoque` | 1.2.0 / 1.3.0 / 1.6.0 / 1.6.1 / 1.7.1 / 1.7.2 / 1.7.3 (versão no rodapé) |
 | `adaptador_estoque_ajustes.js` | `mes-adaptador-estoque-ajustes` | 1.3.0 / 1.6.1 |
 | `adaptador_apontamento_pi.js` | `mes-adaptador-apontamento-pi` | 1.4.0 / 1.6.1 |
-| `adaptador_relatorios.js` | `mes-adaptador-relatorios` | 1.5.0 / 1.6.1 |
+| `adaptador_relatorios.js` | `mes-adaptador-relatorios` | 1.5.0 / 1.6.1 / 1.7.3 |
 | `adaptador_recursos_importacao.js` | `mes-adaptador-recursos-importacao` | 1.6.0 |
-| `adaptador_helpdesk_assistente.js` | `mes-adaptador-helpdesk-assistente` | 1.6.0 / 1.6.1 / 1.7.0 |
+| `adaptador_helpdesk_assistente.js` | `mes-adaptador-helpdesk-assistente` | 1.6.0 / 1.6.1 / 1.7.0 / 1.7.3 |
 | `adaptador_paradas_testes.js` | `mes-adaptador-paradas-testes` | 1.7.0 |
 | `adaptador_paineis.js` | `mes-adaptador-paineis` | 1.7.0 |
-| `adaptador_integridade.js` | `mes-adaptador-integridade` | 1.7.2 (incluído por último) |
+| `adaptador_integridade.js` | `mes-adaptador-integridade` | 1.7.2 / 1.7.3 (versão do pacote no menu) |
+| `adaptador_quantidades_op.js` | `mes-adaptador-quantidades-op` | 1.7.3 (incluído por último) |
 
 Correções de `adaptador_frontend.js`:
 
@@ -502,6 +503,36 @@ LCI duplicada removida (54.426 linhas iguais → 212), biblioteca GWP100, baixa 
 correção de `QtdProduzida` = soma dos apontamentos (1.4.0); ao abrir as telas pela primeira vez, `IdRecurso` dos
 recursos, cartões do PCP da família aberta, indicadores oficiais dos painéis e o cache do MRP.
 
+### Quantidades de material definidas na OP (1.7.3)
+
+A quantidade de cada material é definida na OP, nunca no roteiro. O cálculo da OP já seguia essa regra na 1.7.2
+(`v4050ClearRouteQuantitiesOnOP` e `v4050RecalculateFormulaOP` nos slurrys; `v10CriarOPEstrutural` copia os demais
+materiais com `RegraQuantidade = DEFINIR_NA_OP`, e o PCP informa em "Quantidades de materiais pendentes"). A 1.7.3
+deixa o roteiro e os documentos iguais a essa regra, sem gravar, recalcular ou apagar dados.
+
+62. **Regra** (`window.mesQtdRoteiroDaFormulacao(m)`): material de uma operação do roteiro cujo produto tem o papel
+    `SLURRY_CAT` ou `SLURRY_AN` (`v1011Role`) e que consta no grupo `CATODO` ou `ANODO` de uma formulação não INATIVA.
+    Eletrólito, folhas, separador, case e linhas de PI ficam fora.
+63. **Roteiro**: `tabelaMateriaisOperacaoV382` (mesma tabela da V2.3.15) mostra "Na OP, pela formulação" no lugar do
+    campo nos materiais da formulação; os demais mantêm o campo e o mesmo `onchange`. A nota "O roteiro define apenas
+    o material e a quantidade-base" passa a dizer onde a quantidade é definida. A QtdBase antiga continua gravada.
+64. **PDF Roteiro** (`reportRoteiro`): mesmo layout; "Na OP (formulação)" no lugar da QtdBase e custo base só dos
+    materiais sem formulação. **Relatório** `cad_roteiro_insumos`: QtdBase e quantidade planejada em branco nos
+    materiais da formulação (como já era nas linhas de PI).
+65. **OP - Etapas e OP - Materiais**: saem "Recarregar etapas do roteiro" e "Recarregar materiais do roteiro"
+    (`recarregarEtapasOPDoRoteiroV25` e `recarregarMateriaisOPDoRoteiroV25` trocavam as etapas ou os materiais da OP
+    por todos os do roteiro, multiplicavam a QtdBase pela quantidade da OP e apagavam as linhas da formulação). As
+    funções passam a só mostrar o aviso.
+66. **Help Desk**: passo "Quantidades de materiais pendentes" no objetivo de abrir a OP; o passo das operações do
+    roteiro deixa de pedir "QtdBase por unidade-base". **Versão**: `window.MES_VERSAO_ADAPTADORES` (1.7.3) no menu,
+    no cabeçalho dos relatórios e no rodapé da OP impressa.
+
+Conferência com a 1.7.2 (mesmos dados de teste, as duas versões abertas lado a lado): 39 relatórios, 14 tabelas dos
+painéis, indicadores e `calcCustoOP` das 16 OPs iguais, exceto `cad_roteiro_insumos` (16 linhas de formulação em
+branco); `tests/ab_comparar_telas.py`: 46 telas iguais, exceto Roteiro, OP - Etapas e OP - Materiais; a mesma família
+de OPs gerada nas duas versões sai igual (8 OPs, 24 etapas, 26 materiais); os arquivos de dados gravados pelas duas
+versões são idênticos.
+
 ## Testes (CI: job `versao-json`, Windows PowerShell 5.1 real)
 
 | Suíte | O que confere |
@@ -514,6 +545,7 @@ recursos, cartões do PCP da família aberta, indicadores oficiais dos painéis 
 | `tests/teste_calendario_json.py` | Calendário de Produção: tela estável, "Editar dia" com clique real do mouse (liberar sábado, bloquear dia útil), sugestão de programação e "Projetar sequência" sem operações em dias indisponíveis, trechos gravados e mantidos após F5, programação da versão anterior, "Validar conflitos", "Recalcular programação", "Limpar datas", carga do relatório Carga × capacidade, MRP > "Abrir OPs", histórico (OP concluída e apontamentos de tempo em cinza, gravados no servidor, mantidos após "Limpar datas" e F5) |
 | `tests/teste_passaporte_json.py` | 1.6.1: massas úteis da ACV calculada agora (sem o planejado sem consumo da OP encerrada). Biblioteca GWP100 e banco LCI sem repetição; versão ativa nos cálculos; template `.xlsx` com exemplo e importação (`.xlsx` do Excel, CSV, erros, `.xls` binário); passaporte: campos únicos sem obrigatório, marcas "painel", dados puxados da OP (estrutura, ACV da família e AICV, massas úteis), rascunho com OP aberta, painel do cliente e HTML do QR, alteração à mão mantida, passaporte antigo, F5, PDF interno |
 | `tests/teste_integridade_json.py` | 1.7.2: entrada com os efeitos da versão anterior (textos genéricos no passaporte, teores deduzidos, deposição trocada, registros de teste, OPs abertas com a regra antiga da formulação) corrigida e registrada; ver/imprimir/exportar sem mudar nada (memória e servidor); fórmula pelo retrato da OP; OP encerrada nunca recalculada; custo projetado de OP encerrada congelado; autoria e cabeçalho com o usuário logado; OP impressa com a versão e o MP0010 na máquina da formulação. |
+| `tests/teste_quantidades_op_json.py` | 1.7.3: regra dos materiais da formulação no roteiro de teste (8 materiais); Roteiro sem campo nesses materiais e com campo e `onchange` nos demais; nota nova; PDF Roteiro e relatório de insumos sem quantidade nos materiais da formulação; OP - Etapas e OP - Materiais sem os botões de recarregar (as funções só avisam); ver não grava nada; família gerada com slurrys pela formulação e 10 materiais pendentes; Help Desk; versão 1.7.3 no menu |
 | `tests/teste_apontamento_pi_json.py` | 1.7.1: OP impressa — PA, -07, -01 e -03 com os materiais e os PIs do fluxo só na máquina do roteiro; nas 16 OPs cada linha sai uma vez e há uma seção por máquina; linhas sem máquina gravada (operação + equipamento, Roteiro - Materiais, entrada de PI, recurso antigo) e "Materiais sem máquina indicada no roteiro"; códigos de barras mantidos; primeira OP sem quebra de página na janela de impressão. 1.6.1: encerramento avisa o material planejado sem consumo, que fica com R$ 0 no custo e fora da ACV (OP aberta segue projetada); lista de lotes com o saldo; consumo acima do saldo (sem confirmar não grava; confirmado, marcado e lote NEGATIVO, gravado no servidor); MRP e reserva descontando o já consumido; conversão de UM (L → kg pelo fator, g → kg, un → kg, sem regra); aviso de saldo negativo na tela. 1.4.0: correção da QtdProduzida e baixa única das famílias encerradas; motivos de perda (duplicado, parecido, lista, importação); fluxo de PIs no roteiro (validação, sugestão, cópia) e Estrutura em níveis; PI nas OPs abertas; etiquetas (kg, N por etiqueta, por unidade, aglutinada, impressão); consumo de PI pela etiqueta, perda na etapa, saldo insuficiente, estorno; origem da perda (PI e material com lote); custo/CO₂ sem dupla contagem; PI isolado com custo herdado; tempo por máquina (intervalo, iniciar/finalizar, sobreposição, energia) e calendário por máquina; baixa automática no encerramento; estoque PI/PA (saldos, etiquetas, rastreio, baixa/estorno, cancelamento, conferência); exclusão bloqueada; servidor e F5 |
 | `tests/teste_relatorios_json.py` | 1.6.1: Custo por OP (energia + MOD das OPs = família; total efetivo das OPs = custo da família; colunas novas), família encerrada só com o consumo real, MRP com planejado e já consumido, Consistência dos dados (verificações esperadas na base de teste, lotes negativos e códigos repetidos, ordem e resumo); saldo por material = soma dos lotes convertidos. 1.5.0: menu e catálogo (busca, módulo); todos os relatórios executam e abrem na tela; nenhum dado alterado nem gravado ao executar; números = funções das telas (saldo por lote e por material, livro PI/PA, produção, tempo planejado e tempo real gravado na etapa, Pareto, carga × capacidade, MRP, custo e CO₂ da família); saída e estorno do Ajuste de Estoque no relatório e no saldo do lote; filtros (período, OP, produto sem acento, situação, busca), colunas e ordem; `.xlsx` baixado pela tela conferido com openpyxl (tipos, formatos, unidade no cabeçalho, SUBTOTAL, filtro, painel, Parâmetros); histórico das exportações; modelos (salvar, substituir, abrir, exportar, excluir, servidor); dossiê (abas, resumo, custo/CO₂, rastreabilidade, só a OP) |
 | `tests/teste_importacao_recursos_json.py` | 1.6.0: botão e tela; modelo em branco conferido com openpyxl (abas, grupos mesclados, painel, listas suspensas e nomes, Listas, exemplos tipados, Instruções); exemplos ignorados; validação (código automático, novo processo herdando do cadastro, atualização sem acento, listas, capacidade com padrões e uma vez por código); importação gravada no servidor (recursos + cadastro ligados, custos, capacidade e histórico, registro e auditoria); mesma planilha de novo sem duplicar; modelo com os cadastrados de volta sem mudança (códigos repetidos, `0,80`, espaço no fim); erros que bloqueiam e planilha de erros (e subir de novo); CSV com nomes dos campos; "Atualizar" desmarcado; troca de código e processo pelo ID; desfazer (exato, linha alterada depois, equipamento em roteiro) |

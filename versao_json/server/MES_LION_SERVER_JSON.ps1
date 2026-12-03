@@ -28,7 +28,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $VersaoMes = 'MES LION 1.0 JSON'
-$VersaoServidor = '1.7.2 (2026-11-23)'
+$VersaoServidor = '1.7.3 (2026-12-03)'
 $EhPS7 = $PSVersionTable.PSVersion.Major -ge 6
 $EhWindows = ($env:OS -eq 'Windows_NT')
 $Utf8 = New-Object System.Text.UTF8Encoding($false)
@@ -996,6 +996,9 @@ function Ler-Multipart($req) {
 #                             (retrato da OP; OP encerrada nunca recalculada); massa de deposicao com o slurry do mesmo
 #                             eletrodo; custo projetado de OP encerrada congelado; passaporte sem textos genericos; autoria
 #                             com o usuario logado; registros de teste do frontend fora da base; aviso de servidor antigo
+#   adaptador_quantidades_op.js - 1.7.3: quantidade de material definida na OP. No roteiro, material da formulacao sem
+#                             quantidade ("Na OP, pela formulacao"), o mesmo no PDF Roteiro e no relatorio de insumos;
+#                             sem os botoes legados "Recarregar etapas/materiais do roteiro"; versao do pacote no menu
 # =====================================================================================================
 $ArquivosAdaptador = @(
     @{ Arquivo = 'adaptador_frontend.js'; Id = 'mes-adaptador-json' },
@@ -1008,7 +1011,8 @@ $ArquivosAdaptador = @(
     @{ Arquivo = 'adaptador_helpdesk_assistente.js'; Id = 'mes-adaptador-helpdesk-assistente' },
     @{ Arquivo = 'adaptador_paradas_testes.js'; Id = 'mes-adaptador-paradas-testes' },
     @{ Arquivo = 'adaptador_paineis.js'; Id = 'mes-adaptador-paineis' },
-    @{ Arquivo = 'adaptador_integridade.js'; Id = 'mes-adaptador-integridade' }
+    @{ Arquivo = 'adaptador_integridade.js'; Id = 'mes-adaptador-integridade' },
+    @{ Arquivo = 'adaptador_quantidades_op.js'; Id = 'mes-adaptador-quantidades-op' }
 )
 $script:AdaptadorHtml = ''
 # arquivos da pasta server quando o servidor abriu: se mudarem (atualizacao copiada com a janela aberta), /api/info

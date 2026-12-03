@@ -1231,15 +1231,17 @@
     } });
   rel({ id: 'cad_roteiro_insumos', modulo: 'cadastros', nome: 'Roteiros — matérias-primas e PIs por operação',
     descricao: 'Insumos de cada operação do roteiro: matérias-primas (quantidade base e planejada) e PIs que entram na operação, com a operação de origem.',
-    regra: 'Cadastro do Roteiro: materiais por operação e o quadro "PIs que entram nesta operação" (1.4.0).',
+    regra: 'Cadastro do Roteiro: materiais por operação e o quadro "PIs que entram nesta operação" (1.4.0). Material da formulação fica sem quantidade: a massa é calculada na OP pela formulação (1.7.3).',
     filtros: { produto: 'Item', produtoDesc: 'Descricao', op: 'Roteiro', status: 'Tipo' },
     colunas: [C('Roteiro', 'Roteiro'), C('Ordem', 'Ordem', 'int', { soma: false }), C('Processo', 'Processo'), C('Maquina', 'Máquina'), C('Tipo', 'Tipo'), C('Item', 'Item'),
       C('Descricao', 'Descrição'), C('QtdBase', 'Quantidade base', 'qtd', { soma: false }), C('QtdPlan', 'Quantidade planejada', 'qtd'), C('UM', 'UM'), C('Origem', 'Origem do PI')],
     linhas: function () {
       var d = D() || {}, maq = mapaMaquinas(), desc = mapaDescricoes(), out = [];
       A(d.roteiro_materiais).filter(Boolean).forEach(function (m) {
+        /* 1.7.3: material da formulação não tem quantidade no roteiro (a massa é calculada na OP) */
+        var daFormula = typeof window.mesQtdRoteiroDaFormulacao === 'function' && window.mesQtdRoteiroDaFormulacao(m);
         out.push({ Roteiro: txt(m.CodRoteiro), Ordem: N(m.OrdemEtapa || m.Ordem), Processo: txt(m.Processo), Maquina: maquinaTxt(m.CodEquipamento, m.Recurso, maq),
-          Tipo: ehLinhaPI(m) ? 'PI' : 'Matéria-prima', Item: txt(m.CodigoMaterial), Descricao: txt(m.DescricaoMaterial), QtdBase: N(m.QtdBase), QtdPlan: N(m.QtdPlanejada), UM: txt(m.UM || m.UMConsumo), Origem: '' });
+          Tipo: ehLinhaPI(m) ? 'PI' : 'Matéria-prima', Item: txt(m.CodigoMaterial), Descricao: txt(m.DescricaoMaterial), QtdBase: daFormula ? '' : N(m.QtdBase), QtdPlan: daFormula ? '' : N(m.QtdPlanejada), UM: txt(m.UM || m.UMConsumo), Origem: '' });
       });
       A(d.roteiro_pi_entradas).filter(Boolean).forEach(function (x) {
         out.push({ Roteiro: txt(x.CodRoteiro), Ordem: N(x.OrdemEtapa), Processo: txt(x.Processo), Maquina: txt(x.Equipamento), Tipo: 'PI', Item: txt(x.CodigoPI),
